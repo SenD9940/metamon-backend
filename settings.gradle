@@ -1,1 +1,5 @@
 rootProject.name = 'metamon'
+
+include 'api'
+include 'api-admin'
+include 'db'
