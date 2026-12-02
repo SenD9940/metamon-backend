@@ -3,14 +3,13 @@ package com.orinan.db.workspaceinvitaion;
 import com.orinan.db.BaseEntity;
 import com.orinan.db.user.UserEntity;
 import com.orinan.db.worksapce.WorkspaceEntity;
-import com.orinan.db.workspaceinvitaion.enums.WorkspaceInvitationRole;
 import com.orinan.db.workspaceinvitaion.enums.WorkspaceInvitationStatus;
+import com.orinan.db.workspacemember.enums.WorkspaceMemberRole;
 import jakarta.persistence.*;
 import lombok.experimental.SuperBuilder;
 import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @Entity
@@ -29,8 +28,8 @@ public class WorkspaceInvitationEntity extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private UserEntity userEntity;
 
-    @Column(length = 100, nullable = false)
-    private String uuid;
+    @Column(length = 64, nullable = false)
+    private String uuidHash;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 30, nullable = false)
@@ -38,7 +37,7 @@ public class WorkspaceInvitationEntity extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20, nullable = false)
-    private WorkspaceInvitationRole role;
+    private WorkspaceMemberRole role;
 
     private LocalDateTime acceptedAt;
 

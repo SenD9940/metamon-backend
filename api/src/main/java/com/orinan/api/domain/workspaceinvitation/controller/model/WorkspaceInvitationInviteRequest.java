@@ -1,7 +1,6 @@
 package com.orinan.api.domain.workspaceinvitation.controller.model;
 
-import com.orinan.db.workspaceinvitaion.enums.WorkspaceInvitationRole;
-import jakarta.validation.constraints.NotBlank;
+import com.orinan.db.workspacemember.enums.WorkspaceMemberRole;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,5 +18,5 @@ public class WorkspaceInvitationInviteRequest {
     private Long userId;
 
     @NotNull
-    private WorkspaceInvitationRole role;
+    private WorkspaceMemberRole role;
 }

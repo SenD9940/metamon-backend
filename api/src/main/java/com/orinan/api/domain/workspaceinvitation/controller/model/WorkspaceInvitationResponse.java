@@ -1,10 +1,7 @@
 package com.orinan.api.domain.workspaceinvitation.controller.model;
 
-import com.orinan.db.user.UserEntity;
-import com.orinan.db.worksapce.WorkspaceEntity;
-import com.orinan.db.workspaceinvitaion.enums.WorkspaceInvitationRole;
 import com.orinan.db.workspaceinvitaion.enums.WorkspaceInvitationStatus;
-import jakarta.persistence.*;
+import com.orinan.db.workspacemember.enums.WorkspaceMemberRole;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -24,11 +21,11 @@ public class WorkspaceInvitationResponse {
 
     private Long workspaceId;
 
-    private String uuid;
-
     private WorkspaceInvitationStatus status;
 
-    private WorkspaceInvitationRole role;
+    private WorkspaceMemberRole role;
+
+    private String uuid;
 
     private LocalDateTime acceptedAt;
 

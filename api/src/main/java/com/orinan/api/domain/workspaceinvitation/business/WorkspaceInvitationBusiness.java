@@ -1,13 +1,19 @@
 package com.orinan.api.domain.workspaceinvitation.business;
 
 import com.orinan.api.common.annotation.Business;
+import com.orinan.api.common.exception.ApiException;
 import com.orinan.api.domain.mail.business.MailBusiness;
 import com.orinan.api.domain.user.service.UserService;
 import com.orinan.api.domain.workspace.service.WorkspaceService;
+import com.orinan.api.domain.workspaceinvitation.controller.model.WorkspaceInvitationAcceptRequest;
 import com.orinan.api.domain.workspaceinvitation.controller.model.WorkspaceInvitationInviteRequest;
 import com.orinan.api.domain.workspaceinvitation.controller.model.WorkspaceInvitationResponse;
 import com.orinan.api.domain.workspaceinvitation.converter.WorkspaceInvitationConverter;
+import com.orinan.api.domain.workspaceinvitation.error.WorkspaceInvitationErrorCode;
 import com.orinan.api.domain.workspaceinvitation.service.WorkspaceInvitationService;
+import com.orinan.api.domain.workspacemember.converter.WorkspaceMemberConverter;
+import com.orinan.api.domain.workspacemember.service.WorkspaceMemberService;
+import com.orinan.db.crypto.SearchHashEncoder;
 import com.orinan.db.user.enums.UserStatus;
 import com.orinan.db.worksapce.enums.WorkspaceStatus;
 import com.orinan.db.workspaceinvitaion.enums.WorkspaceInvitationStatus;
@@ -30,7 +36,10 @@ public class WorkspaceInvitationBusiness {
     private final UserService userService;
     private final WorkspaceInvitationService workspaceInvitationService;
     private final WorkspaceInvitationConverter workspaceInvitationConverter;
+    private final WorkspaceMemberService workspaceMemberService;
+    private final WorkspaceMemberConverter workspaceMemberConverter;
     private final MailBusiness mailBusiness;
+    private final SearchHashEncoder searchHashEncoder;
 
     @Value("${frontend.base-url}")
     private String frontendBaseUrl;
@@ -45,7 +54,7 @@ public class WorkspaceInvitationBusiness {
         var now = LocalDateTime.now();
         newEntity.setUserEntity(savedUserEntity);
         newEntity.setWorkspaceEntity(savedWorkspaceEntity);
-        newEntity.setUuid(uuid);
+        newEntity.setUuidHash(searchHashEncoder.encode(uuid));
         newEntity.setStatus(WorkspaceInvitationStatus.PENDING);
         newEntity.setCreatedAt(now);
         newEntity.setExpiresAt(now.plusHours(1));
@@ -54,7 +63,28 @@ public class WorkspaceInvitationBusiness {
         var title = savedWorkspaceEntity.getName() + " 워크스페이스에 초대합니다";
         var message = "초대를 수락하실 경우 아래의 버튼을 클릭해 주세요\n\n초대가 필요없으실 경우 무시하세요";
         mailBusiness.sendLinkMail(title, message, savedUserEntity.getEmail(), inviteUrl, "수락하기");
-        return workspaceInvitationConverter.toResponse(savedEntity);
+        var response = workspaceInvitationConverter.toResponse(savedEntity);
+        response.setUuid(uuid);
+        return response;
+    }
+
+    @Transactional
+    public WorkspaceInvitationResponse accept(WorkspaceInvitationAcceptRequest request){
+        var now = LocalDateTime.now();
+        var uuidHash = searchHashEncoder.encode(request.getUuid());
+        var savedEntity = workspaceInvitationService.findByUuidHashWithThrow(uuidHash);
+        if(now.isAfter(savedEntity.getExpiresAt())){
+            throw new ApiException(WorkspaceInvitationErrorCode.WORKSPACE_INVITATION_EXPIRED);
+        }
+        else if(savedEntity.getAcceptedAt() != null){
+            throw new ApiException(WorkspaceInvitationErrorCode.WORKSPACE_INVITATION_ALREADY_ACCEPTED);
+        }
+        savedEntity.setAcceptedAt(now);
+        savedEntity.setStatus(WorkspaceInvitationStatus.JOINED);
+        var updatedEntity = workspaceInvitationService.save(savedEntity);
+        var newWorkspaceMemberEntity = workspaceMemberConverter.toEntity(updatedEntity);
+        workspaceMemberService.save(newWorkspaceMemberEntity);
+        return workspaceInvitationConverter.toResponse(updatedEntity);
     }
 
     private String createInviteUrl(String uuid) {

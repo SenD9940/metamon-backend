@@ -19,7 +19,6 @@ public class WorkspaceInvitationConverter {
                 .id(entity.getId())
                 .userId(entity.getUserEntity().getId())
                 .workspaceId(entity.getWorkspaceEntity().getId())
-                .uuid(entity.getUuid())
                 .role(entity.getRole())
                 .status(entity.getStatus())
                 .createdAt(entity.getCreatedAt())
