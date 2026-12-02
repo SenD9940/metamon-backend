@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,7 +26,7 @@ public class WorkspaceApiController {
     private final WorkspaceBusiness workspaceBusiness;
 
     public Api<WorkspaceResponse> register(
-            @Valid WorkspaceRegisterRequest request
+            @RequestBody @Valid WorkspaceRegisterRequest request
     ){
         var response = workspaceBusiness.register(request);
         return Api.OK(response);

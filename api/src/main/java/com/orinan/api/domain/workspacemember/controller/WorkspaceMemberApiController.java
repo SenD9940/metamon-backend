@@ -6,10 +6,7 @@ import com.orinan.api.domain.workspacemember.controller.model.WorkspaceMemberJoi
 import com.orinan.api.domain.workspacemember.controller.model.WorkspaceMemberResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/workspace-members")
@@ -20,7 +17,7 @@ public class WorkspaceMemberApiController {
 
     @GetMapping("/join")
     public Api<WorkspaceMemberResponse> join(
-            @Valid WorkspaceMemberJoinRequest request
+            @RequestBody @Valid WorkspaceMemberJoinRequest request
     ){
         var response = workspaceMemberBusiness.join(request);
         return Api.OK(response);
