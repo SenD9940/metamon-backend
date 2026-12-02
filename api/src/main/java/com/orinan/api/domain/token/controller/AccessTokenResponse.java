@@ -1,4 +1,4 @@
-package com.orinan.api.domain.token.controller.v1.model;
+package com.orinan.api.domain.token.controller;
 
 import lombok.Builder;
 

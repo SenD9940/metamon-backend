@@ -1,8 +1,7 @@
-package com.orinan.api.domain.token.controller.v1;
+package com.orinan.api.domain.token.controller;
 
 import com.orinan.api.common.api.Api;
 import com.orinan.api.domain.token.business.TokenBusiness;
-import com.orinan.api.domain.token.controller.v1.model.AccessTokenResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -10,9 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/open-api/v1/tokens")
+@RequestMapping("/open-api/tokens")
 @RequiredArgsConstructor
-public class TokenV1OpenApiController {
+public class TokenOpenApiController {
 
     private final TokenBusiness tokenBusiness;
 

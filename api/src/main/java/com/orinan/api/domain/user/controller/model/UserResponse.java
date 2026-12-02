@@ -1,9 +1,7 @@
-package com.orinan.api.domain.user.controller.v1.model;
+package com.orinan.api.domain.user.controller.model;
 
 import com.orinan.db.user.enums.UserRole;
 import com.orinan.db.user.enums.UserStatus;
-import jakarta.persistence.Column;
-import jakarta.persistence.OneToOne;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

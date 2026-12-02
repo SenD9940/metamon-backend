@@ -5,7 +5,11 @@ import com.orinan.db.crypto.DataCryptConverter;
 import com.orinan.db.user.enums.UserRole;
 import com.orinan.db.user.enums.UserStatus;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
 

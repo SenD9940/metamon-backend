@@ -40,6 +40,10 @@ public class UserService implements UserDetailsService {
         return userRepository.findFirstByEmailSearchHash(emailSearchHash).orElseThrow(() -> new ApiException(UserErrorCode.USER_NOT_FOUND));
     }
 
+    public UserEntity findByUserIdAndStatusWithThrow(Long id, UserStatus status){
+        return userRepository.findFirstByIdAndStatus(id, status).orElseThrow(() -> new ApiException(UserErrorCode.USER_NOT_FOUND));
+    }
+
     @Override
     public UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
         String searchHash = searchHashEncoder.encode(username.trim());

@@ -1,7 +1,7 @@
 package com.orinan.api.filter.login;
 
 import com.orinan.api.common.security.exception.SecurityException;
-import com.orinan.api.domain.user.controller.v1.model.UserLoginRequest;
+import com.orinan.api.domain.user.controller.model.UserLoginRequest;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

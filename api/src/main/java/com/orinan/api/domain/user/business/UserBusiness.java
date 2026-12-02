@@ -1,8 +1,8 @@
 package com.orinan.api.domain.user.business;
 
 import com.orinan.api.common.annotation.Business;
-import com.orinan.api.domain.user.controller.v1.model.UserRegisterRequest;
-import com.orinan.api.domain.user.controller.v1.model.UserResponse;
+import com.orinan.api.domain.user.controller.model.UserRegisterRequest;
+import com.orinan.api.domain.user.controller.model.UserResponse;
 import com.orinan.api.domain.user.converter.UserConverter;
 import com.orinan.api.domain.user.service.UserService;
 import com.orinan.db.crypto.SearchHashEncoder;

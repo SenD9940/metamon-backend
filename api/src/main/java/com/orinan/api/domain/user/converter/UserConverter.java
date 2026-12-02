@@ -1,8 +1,8 @@
 package com.orinan.api.domain.user.converter;
 
 import com.orinan.api.common.annotation.Converter;
-import com.orinan.api.domain.user.controller.v1.model.UserRegisterRequest;
-import com.orinan.api.domain.user.controller.v1.model.UserResponse;
+import com.orinan.api.domain.user.controller.model.UserRegisterRequest;
+import com.orinan.api.domain.user.controller.model.UserResponse;
 import com.orinan.db.user.UserEntity;
 
 @Converter

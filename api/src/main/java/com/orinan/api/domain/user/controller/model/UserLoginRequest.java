@@ -1,4 +1,4 @@
-package com.orinan.api.domain.user.controller.v1.model;
+package com.orinan.api.domain.user.controller.model;
 
 public record UserLoginRequest(
         String email,

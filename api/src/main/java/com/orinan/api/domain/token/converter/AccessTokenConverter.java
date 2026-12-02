@@ -1,7 +1,7 @@
 package com.orinan.api.domain.token.converter;
 
 import com.orinan.api.common.annotation.Converter;
-import com.orinan.api.domain.token.controller.v1.model.AccessTokenResponse;
+import com.orinan.api.domain.token.controller.AccessTokenResponse;
 
 @Converter
 public class AccessTokenConverter {

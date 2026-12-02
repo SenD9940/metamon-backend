@@ -3,7 +3,7 @@ package com.orinan.api.domain.token.business;
 
 import com.orinan.api.common.annotation.Business;
 import com.orinan.api.common.exception.ApiException;
-import com.orinan.api.domain.token.controller.v1.model.AccessTokenResponse;
+import com.orinan.api.domain.token.controller.AccessTokenResponse;
 import com.orinan.api.domain.token.converter.AccessTokenConverter;
 import com.orinan.api.domain.token.error.RefreshTokenErrorCode;
 import com.orinan.api.domain.token.provider.TokenProvider;
