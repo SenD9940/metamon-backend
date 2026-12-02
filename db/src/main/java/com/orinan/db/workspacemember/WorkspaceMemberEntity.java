@@ -20,11 +20,11 @@ import java.time.LocalDateTime;
 public class WorkspaceMemberEntity extends BaseEntity {
 
     @JoinColumn(name = "workspace_id", nullable = false)
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private WorkspaceEntity workspaceEntity;
 
     @JoinColumn(name = "user_id", nullable = false)
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private UserEntity userEntity;
 
     @Enumerated(EnumType.STRING)

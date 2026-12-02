@@ -1,0 +1,67 @@
+package com.orinan.api.domain.workspaceinvitation.business;
+
+import com.orinan.api.common.annotation.Business;
+import com.orinan.api.domain.mail.business.MailBusiness;
+import com.orinan.api.domain.user.service.UserService;
+import com.orinan.api.domain.workspace.service.WorkspaceService;
+import com.orinan.api.domain.workspaceinvitation.controller.model.WorkspaceInvitationInviteRequest;
+import com.orinan.api.domain.workspaceinvitation.controller.model.WorkspaceInvitationResponse;
+import com.orinan.api.domain.workspaceinvitation.converter.WorkspaceInvitationConverter;
+import com.orinan.api.domain.workspaceinvitation.service.WorkspaceInvitationService;
+import com.orinan.db.user.enums.UserStatus;
+import com.orinan.db.worksapce.enums.WorkspaceStatus;
+import com.orinan.db.workspaceinvitaion.enums.WorkspaceInvitationStatus;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.hibernate.id.uuid.UuidGenerator;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Slf4j
+@Business
+@RequiredArgsConstructor
+public class WorkspaceInvitationBusiness {
+
+    private final WorkspaceService workspaceService;
+    private final UserService userService;
+    private final WorkspaceInvitationService workspaceInvitationService;
+    private final WorkspaceInvitationConverter workspaceInvitationConverter;
+    private final MailBusiness mailBusiness;
+
+    @Value("${frontend.base-url}")
+    private String frontendBaseUrl;
+
+
+    @Transactional
+    public WorkspaceInvitationResponse invite(WorkspaceInvitationInviteRequest request){
+        var savedUserEntity = userService.findByUserIdAndStatusWithThrow(request.getUserId(), UserStatus.REGISTERED);
+        var savedWorkspaceEntity = workspaceService.findByIdAndStatusWithThrow(request.getWorkspaceId(), WorkspaceStatus.REGISTERED);
+        var uuid = UUID.randomUUID().toString();
+        var newEntity = workspaceInvitationConverter.toEntity(request);
+        var now = LocalDateTime.now();
+        newEntity.setUserEntity(savedUserEntity);
+        newEntity.setWorkspaceEntity(savedWorkspaceEntity);
+        newEntity.setUuid(uuid);
+        newEntity.setStatus(WorkspaceInvitationStatus.PENDING);
+        newEntity.setCreatedAt(now);
+        newEntity.setExpiresAt(now.plusHours(1));
+        var savedEntity = workspaceInvitationService.save(newEntity);
+        var inviteUrl = createInviteUrl(uuid);
+        var title = savedWorkspaceEntity.getName() + " 워크스페이스에 초대합니다";
+        var message = "초대를 수락하실 경우 아래의 버튼을 클릭해 주세요\n\n초대가 필요없으실 경우 무시하세요";
+        mailBusiness.sendLinkMail(title, message, savedUserEntity.getEmail(), inviteUrl, "수락하기");
+        return workspaceInvitationConverter.toResponse(savedEntity);
+    }
+
+    private String createInviteUrl(String uuid) {
+        return UriComponentsBuilder.fromUriString(frontendBaseUrl)
+                .pathSegment("accept")
+                .queryParam("uuid", uuid)
+                .toUriString();
+    }
+
+}

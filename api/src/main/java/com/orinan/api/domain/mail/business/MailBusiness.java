@@ -22,4 +22,12 @@ public class MailBusiness {
         var result = smtpMailSender.sendHtml(mailDto);
         return mailConverter.toResponse(result, request.getTarget());
     }
+
+    public MailResponse sendLinkMail(String title, String message, String target, String link, String buttonText){
+        String html = MailTemplate.linkTo(message, link, buttonText);
+        var mailDto = mailConverter.toDto(title, html, target);
+        mailDto.setHtml(html);
+        var result = smtpMailSender.sendHtml(mailDto);
+        return mailConverter.toResponse(result, target);
+    }
 }

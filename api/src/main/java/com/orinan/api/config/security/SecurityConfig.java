@@ -30,6 +30,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
+import java.util.List;
 
 
 @Configuration
@@ -44,9 +45,6 @@ public class SecurityConfig {
     private final AuthenticationConfiguration authenticationConfiguration;
     private final TokenProvider tokenProvider;
     private final SecurityResponseWriter securityResponseWriter;
-
-    @Value("${frontend.domain}")
-    private String metaFrontendReturnUri;
 
     @Bean
     public PasswordEncoder passwordEncoder(){
@@ -74,18 +72,9 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        // 주소 전체와 도메인만 입력한 설정을 모두 허용하고 출처 부분만 사용합니다.
-        if (metaFrontendReturnUri != null && !metaFrontendReturnUri.isBlank()) {
-            String frontendUrl = metaFrontendReturnUri.contains("://")
-                    ? metaFrontendReturnUri : "https://" + metaFrontendReturnUri;
-            URI frontend = URI.create(frontendUrl);
-            if (frontend.getHost() != null) {
-                config.addAllowedOrigin(frontend.getScheme() + "://" + frontend.getRawAuthority());
-            }
-        }
+        config.addAllowedOrigin("*");
         config.addAllowedMethod("*");
         config.addAllowedHeader("*");
-        config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

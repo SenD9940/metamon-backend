@@ -15,6 +15,14 @@ public class MailConverter {
                 .build();
     }
 
+    public MailDto toDto(String title, String html, String target){
+        return MailDto.builder()
+                .html(html)
+                .target(target)
+                .title(title)
+                .build();
+    }
+
     public MailResponse toResponse(String message, String target){
         return MailResponse.builder()
                 .message(message)
