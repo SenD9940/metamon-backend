@@ -44,6 +44,10 @@ public class UserService implements UserDetailsService {
         return userRepository.findFirstByIdAndStatus(id, status).orElseThrow(() -> new ApiException(UserErrorCode.USER_NOT_FOUND));
     }
 
+    public UserEntity findByUserIdWithThrow(Long id){
+        return userRepository.findById(id).orElseThrow(() -> new ApiException(UserErrorCode.USER_NOT_FOUND));
+    }
+
     @Override
     public UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
         String searchHash = searchHashEncoder.encode(username.trim());

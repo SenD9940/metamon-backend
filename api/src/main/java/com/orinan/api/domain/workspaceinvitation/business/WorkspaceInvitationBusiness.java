@@ -11,12 +11,14 @@ import com.orinan.api.domain.workspaceinvitation.controller.model.WorkspaceInvit
 import com.orinan.api.domain.workspaceinvitation.converter.WorkspaceInvitationConverter;
 import com.orinan.api.domain.workspaceinvitation.error.WorkspaceInvitationErrorCode;
 import com.orinan.api.domain.workspaceinvitation.service.WorkspaceInvitationService;
+import com.orinan.api.domain.workspacemember.business.WorkspaceMemberBusiness;
 import com.orinan.api.domain.workspacemember.converter.WorkspaceMemberConverter;
 import com.orinan.api.domain.workspacemember.service.WorkspaceMemberService;
 import com.orinan.db.crypto.SearchHashEncoder;
 import com.orinan.db.user.enums.UserStatus;
 import com.orinan.db.worksapce.enums.WorkspaceStatus;
 import com.orinan.db.workspaceinvitaion.enums.WorkspaceInvitationStatus;
+import com.orinan.db.workspacemember.enums.WorkspaceMemberStatus;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -40,6 +42,7 @@ public class WorkspaceInvitationBusiness {
     private final WorkspaceMemberConverter workspaceMemberConverter;
     private final MailBusiness mailBusiness;
     private final SearchHashEncoder searchHashEncoder;
+    private final WorkspaceMemberBusiness workspaceMemberBusiness;
 
     @Value("${frontend.base-url}")
     private String frontendBaseUrl;
@@ -82,8 +85,7 @@ public class WorkspaceInvitationBusiness {
         savedEntity.setAcceptedAt(now);
         savedEntity.setStatus(WorkspaceInvitationStatus.JOINED);
         var updatedEntity = workspaceInvitationService.save(savedEntity);
-        var newWorkspaceMemberEntity = workspaceMemberConverter.toEntity(updatedEntity);
-        workspaceMemberService.save(newWorkspaceMemberEntity);
+        workspaceMemberBusiness.join(savedEntity.getUserEntity().getEmail(), savedEntity.getWorkspaceEntity().getId(), savedEntity.getRole());
         return workspaceInvitationConverter.toResponse(updatedEntity);
     }
 

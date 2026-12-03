@@ -4,9 +4,11 @@ import com.orinan.db.BaseEntity;
 import com.orinan.db.user.UserEntity;
 import com.orinan.db.worksapce.WorkspaceEntity;
 import com.orinan.db.workspacemember.enums.WorkspaceMemberRole;
+import com.orinan.db.workspacemember.enums.WorkspaceMemberStatus;
 import jakarta.persistence.*;
-import lombok.experimental.SuperBuilder;
 import lombok.*;
+
+import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
 
@@ -30,6 +32,10 @@ public class WorkspaceMemberEntity extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(length = 20, nullable = false)
     private WorkspaceMemberRole role;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30, nullable = false)
+    private WorkspaceMemberStatus status;
 
     private LocalDateTime joinedAt;
 }

@@ -24,9 +24,10 @@ public class WorkspaceApiController {
 
     @PostMapping("/register")
     public Api<WorkspaceResponse> register(
-            @RequestBody @Valid WorkspaceRegisterRequest request
+            @RequestBody @Valid WorkspaceRegisterRequest request,
+            @AuthenticationPrincipal String email
     ){
-        var response = workspaceBusiness.register(request);
+        var response = workspaceBusiness.register(request, email);
         return Api.OK(response);
     }
 
