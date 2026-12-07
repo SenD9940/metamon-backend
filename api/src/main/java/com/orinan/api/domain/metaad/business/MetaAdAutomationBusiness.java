@@ -173,10 +173,14 @@ public class MetaAdAutomationBusiness {
     private void switchAds(Work work, String token) {
         var ad = work.ad();
         var candidate = delivery(ad, token, ad.getCandidateAdId());
-        if (!"ACTIVE".equals(candidate.effectiveStatus()) || !"ACTIVE".equals(candidate.configuredStatus())) {
-            throw new ApiException(MetaAdPublishingErrorCode.PUBLISH_INTERRUPTED, "교체 광고의 송출이 확인될 때까지 이전 광고를 정지하지 않습니다.");
-        }
         var original = delivery(ad, token, ad.getActiveAdId());
+        if (!"ACTIVE".equals(candidate.effectiveStatus()) || !"ACTIVE".equals(candidate.configuredStatus())) {
+            if ("ACTIVE".equals(original.configuredStatus())) {
+                store.update(work, row -> row.setState(REVIEWING), true);
+                return;
+            }
+            throw new ApiException(MetaAdPublishingErrorCode.PUBLISH_INTERRUPTED, "교체 광고의 활성 상태를 확인할 수 없습니다.");
+        }
         if (original.configuredStatus() == null || !REMOVED.contains(original.configuredStatus())) {
             graph.setActive(token, ad.getActiveAdId(), false);
         }

@@ -43,7 +43,7 @@ Meta는 OAuth로 연결한 광고 계정의 캠페인, 광고 세트, 광고 및
 3. 백엔드에 `META_APP_ID`, `META_APP_SECRET`, 선택적으로 `META_LOGIN_CONFIG_ID`를 설정하고 [Meta OAuth 마이그레이션](../db/migration/20261207_meta_ads.sql)을 적용합니다.
 4. 활성 이용권이 있는 워크스페이스의 소유자가 **Meta 계정 연결**을 누르고 Meta 로그인 후 광고 계정을 선택합니다. 앱 역할 외 이용자에게 제공할 때는 Meta 앱 검토와 필요한 권한의 승인 상태를 확인합니다.
 
-기존 로컬 프로필의 `meta.app-id`, `meta.app-secret`, `meta.redirect-uri`, `meta.api-version`도 사용할 수 있습니다. 기존 콜백 주소의 경로가 `/open-api/v1/meta/callback`이면 그대로 사용할 수 있습니다. 예를 들어 콜백이 포트 8580에 등록되어 있다면 백엔드를 `SERVER_PORT=8580`으로 실행하고 프론트엔드의 `METAMON_API_TARGET`을 `http://localhost:8580`으로 맞춥니다.
+로컬 기본 주소는 백엔드 `http://localhost:8780`, 프론트엔드 `http://localhost:8700`입니다. 기존 로컬 프로필의 `meta.app-id`, `meta.app-secret`, `meta.redirect-uri`, `meta.api-version`도 사용할 수 있습니다. 로컬 프로필에서 기존 콜백 경로를 사용한다면 Meta 앱에 `http://localhost:8780/open-api/v1/meta/callback`을 등록합니다. 기본 콜백 경로는 `/api/oauth/facebook/callback`입니다.
 
 콜백은 로그인한 소유자와 일회용 상태를 확인하는 API에서 교환됩니다. 토큰은 암호화해 서버에 저장합니다. 연결 해제는 워크스페이스에 저장된 인증을 제거합니다. 액세스 토큰이 만료되거나 권한이 취소되면 소유자가 다시 연결합니다.
 

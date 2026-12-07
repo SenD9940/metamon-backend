@@ -44,7 +44,7 @@ metamon:
       model: ${OPENAI_IMAGE_MODEL:gpt-image-2.6-flare}
 
 server:
-  port: 8680
+  port: 8780
 springdoc:
   api-docs:
     enabled: true

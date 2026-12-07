@@ -46,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.mail.host=127.0.0.1",
         "spring.mail.port=1",
         "spring.mail.username=test@example.com",
-        "frontend.base-url=http://localhost:5173",
+        "frontend.base-url=http://localhost:8700",
         "aes.key.personal-data-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
         "aes.key.search-hmac-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
         "token.secret.key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
@@ -286,10 +286,10 @@ class WorkspaceCreateTest {
         var state = flow.path("state").asString();
         mvc.perform(get("/api/oauth/facebook/callback").param("state", state).param("code", "code+="))
                 .andExpect(status().isSeeOther())
-                .andExpect(header().string("Location", "http://localhost:5173/meta/oauth/callback#state=" + state + "&code=code%2B%3D"));
+                .andExpect(header().string("Location", "http://localhost:8700/meta/oauth/callback#state=" + state + "&code=code%2B%3D"));
         mvc.perform(get("/open-api/v1/meta/callback").param("state", state).param("code", "authorization-code"))
                 .andExpect(status().isSeeOther())
-                .andExpect(header().string("Location", "http://localhost:5173/meta/oauth/callback#state=" + state + "&code=authorization-code"));
+                .andExpect(header().string("Location", "http://localhost:8700/meta/oauth/callback#state=" + state + "&code=authorization-code"));
         var exchange = """
                 {"state":"%s","code":"authorization-code"}
                 """.formatted(state);
@@ -396,6 +396,25 @@ class WorkspaceCreateTest {
         verify(metaGraphClient).setActive("publisher-token", "301", false);
         json(get(meta + "/publishing"), owner, null).andExpect(jsonPath("$.body[0].active_ad_id").value("302"))
                 .andExpect(jsonPath("$.body[0].daily_budget").value(12500))
+                .andExpect(jsonPath("$.body[0].state").value("LIVE"));
+
+        row = adDeployments.findById(id).orElseThrow();
+        row.setActiveSince(Instant.now().minus(8, ChronoUnit.DAYS));
+        adDeployments.save(row);
+        when(metaGraphClient.performance("publisher-token", "302")).thenReturn(new MetaGraphModels.Page<>(
+                List.of(new MetaGraphModels.Performance(1500L, 2L, BigDecimal.TEN)), null));
+        when(metaGraphClient.createPausedAd("publisher-token", "act_999", "세라믹 컵", "202", "204")).thenReturn("303");
+        when(metaGraphClient.delivery("publisher-token", "303")).thenReturn(
+                new MetaGraphModels.AdDelivery("999", "PAUSED", "PAUSED"),
+                new MetaGraphModels.AdDelivery("999", "ACTIVE", "DISAPPROVED"));
+        automation.evaluate(dated.plusDays(1));
+        automation.progress();
+        automation.progress();
+
+        verify(metaGraphClient, never()).setActive("publisher-token", "302", false);
+        verify(metaGraphClient).setActive("publisher-token", "303", false);
+        json(get(meta + "/publishing"), owner, null).andExpect(jsonPath("$.body[0].active_ad_id").value("302"))
+                .andExpect(jsonPath("$.body[0].candidate_ad_id").doesNotExist())
                 .andExpect(jsonPath("$.body[0].state").value("LIVE"));
     }
 
