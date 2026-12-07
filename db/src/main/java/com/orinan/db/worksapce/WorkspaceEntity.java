@@ -32,4 +32,6 @@ public class WorkspaceEntity extends BaseEntity {
     private LocalDateTime unRegisteredAt;
 
     private LocalDateTime updatedAt;
+
+    private LocalDateTime passExpiresAt;
 }

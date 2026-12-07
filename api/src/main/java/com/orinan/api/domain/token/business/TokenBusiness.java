@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Objects;
 
 @Business
@@ -25,6 +26,11 @@ public class TokenBusiness {
     private final AccessTokenConverter accessTokenConverter;
     private final TokenProvider tokenProvider;
     private final SearchHashEncoder searchHashEncoder;
+
+    @Transactional
+    public void logout(String refreshToken) {
+        refreshTokenService.expire(searchHashEncoder.encode(refreshToken));
+    }
 
     @Transactional(readOnly = true)
     public AccessTokenResponse refresh(String refreshToken){
@@ -42,7 +48,7 @@ public class TokenBusiness {
         }
 
         var refreshTokenEntity = refreshTokenService.findFirstByTokenHash(searchHashEncoder.encode(refreshToken));
-        if(!Boolean.FALSE.equals(refreshTokenEntity.getIsExpired()) || LocalDateTime.now().isAfter(refreshTokenEntity.getExpireAt())) {
+        if(!Boolean.FALSE.equals(refreshTokenEntity.getIsExpired()) || !refreshTokenEntity.getExpireAt().isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
             throw new ApiException(RefreshTokenErrorCode.REFRESH_TOKEN_EXPIRED);
         }
         String email = claims.getSubject();

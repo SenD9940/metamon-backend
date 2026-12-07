@@ -50,4 +50,12 @@ public class UserEntity extends BaseEntity {
     private LocalDateTime updatedAt;
 
     private LocalDateTime lastLoginAt;
+
+    private Boolean emailUpdates;
+
+    private Boolean weeklyDigest;
+
+    private Boolean showRecentActivity;
+
+    private Integer adminPageSize;
 }

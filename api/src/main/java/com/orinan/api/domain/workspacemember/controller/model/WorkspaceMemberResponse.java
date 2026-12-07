@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,6 +20,12 @@ public class WorkspaceMemberResponse {
     private Long workspaceId;
 
     private Long userId;
+
+    private String email;
+
+    private String name;
+
+    private LocalDateTime joinedAt;
 
     private WorkspaceMemberStatus status;
 

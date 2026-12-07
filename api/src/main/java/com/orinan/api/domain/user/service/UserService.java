@@ -2,24 +2,20 @@ package com.orinan.api.domain.user.service;
 
 import com.orinan.api.common.exception.ApiException;
 import com.orinan.api.domain.user.error.UserErrorCode;
-import com.orinan.db.crypto.SearchHashEncoder;
 import com.orinan.db.user.UserEntity;
 import com.orinan.db.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import com.orinan.db.user.enums.UserStatus;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.jspecify.annotations.NonNull;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+
+import java.sql.SQLException;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class UserService implements UserDetailsService {
+public class UserService {
 
-    private final SearchHashEncoder searchHashEncoder;
     private final UserRepository userRepository;
 
     public UserEntity save(UserEntity entity){
@@ -29,11 +25,30 @@ public class UserService implements UserDetailsService {
         try {
             return userRepository.saveAndFlush(entity);
         } catch (DataIntegrityViolationException exception) {
-            if (userRepository.existsByEmailSearchHash(entity.getEmailSearchHash())) {
+            if (exception.getMostSpecificCause() instanceof SQLException sql
+                    && (sql.getErrorCode() == 1062 || "23505".equals(sql.getSQLState()))) {
                 throw new ApiException(UserErrorCode.EMAIL_ALREADY_EXISTS);
             }
             throw exception;
         }
+    }
+
+    public Optional<UserEntity> findByEmailSearchHash(String hash) {
+        return userRepository.findFirstByEmailSearchHash(hash);
+    }
+
+    public UserEntity lockByEmailSearchHash(String hash) {
+        return userRepository.findByEmailSearchHashAndStatus(hash, UserStatus.REGISTERED)
+                .orElseThrow(() -> new ApiException(UserErrorCode.USER_NOT_FOUND));
+    }
+
+    public UserEntity lockById(Long id) {
+        return userRepository.findFirstById(id)
+                .orElseThrow(() -> new ApiException(UserErrorCode.USER_NOT_FOUND));
+    }
+
+    public UserEntity update(UserEntity entity) {
+        return userRepository.save(entity);
     }
 
     public UserEntity findByEmailSearchHashWithThrow(String emailSearchHash){
@@ -48,19 +63,4 @@ public class UserService implements UserDetailsService {
         return userRepository.findById(id).orElseThrow(() -> new ApiException(UserErrorCode.USER_NOT_FOUND));
     }
 
-    @Override
-    public UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
-        String searchHash = searchHashEncoder.encode(username.trim());
-        // 로그인에서 회원이 없는 경우는 서버 오류가 아닌 인증 실패로 전달합니다.
-        var userEntity = userRepository.findFirstByEmailSearchHash(searchHash)
-                .orElseThrow(() -> new UsernameNotFoundException(UserErrorCode.USER_NOT_FOUND.getDescription()));
-        if (userEntity.getEmail() == null || userEntity.getPassword() == null)
-            throw new UsernameNotFoundException("사용자가 존재하지 않습니다");
-        return User.builder()
-                .username(userEntity.getEmail())
-                .password(userEntity.getPassword())
-                .roles(String.valueOf(userEntity.getRole()))
-                .disabled(userEntity.getStatus() != UserStatus.REGISTERED)
-                .build();
-    }
 }

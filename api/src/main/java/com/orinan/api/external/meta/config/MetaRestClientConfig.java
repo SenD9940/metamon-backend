@@ -1,8 +1,11 @@
-package com.orinan.api.config.restclient;
+package com.orinan.api.external.meta.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import java.net.http.HttpClient;
+import java.time.Duration;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.PropertyNamingStrategies;
@@ -33,7 +36,12 @@ public class MetaRestClientConfig {
                 MediaType.parseMediaType("text/javascript")
         ));
 
+        var httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+        var requestFactory = new JdkClientHttpRequestFactory(httpClient);
+        requestFactory.setReadTimeout(Duration.ofSeconds(15));
+
         return builder
+                .requestFactory(requestFactory)
                 .baseUrl("https://graph.facebook.com")
                 .defaultHeader("Accept", "application/json")
                 .configureMessageConverters(converters ->
@@ -44,4 +52,3 @@ public class MetaRestClientConfig {
                 .build();
     }
 }
-

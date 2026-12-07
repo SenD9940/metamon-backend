@@ -4,7 +4,7 @@ import com.orinan.api.common.annotation.Business;
 import com.orinan.api.domain.mail.controller.model.MailResponse;
 import com.orinan.api.domain.mail.controller.model.MailSendRequest;
 import com.orinan.api.domain.mail.converter.MailConverter;
-import com.orinan.api.domain.mail.sender.SmtpMailSender;
+import com.orinan.api.external.mail.sender.SmtpMailSender;
 import com.orinan.api.domain.mail.template.MailTemplate;
 import lombok.RequiredArgsConstructor;
 

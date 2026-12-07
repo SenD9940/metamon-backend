@@ -20,6 +20,8 @@ public class WorkspaceInvitationResponse {
     private Long userId;
 
     private Long workspaceId;
+    private String workspaceName;
+    private String email;
 
     private WorkspaceInvitationStatus status;
 

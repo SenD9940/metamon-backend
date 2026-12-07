@@ -3,6 +3,9 @@ package com.orinan.api.filter.jwt;
 import com.orinan.api.common.security.error.SecurityErrorCode;
 import com.orinan.api.common.security.writer.SecurityResponseWriter;
 import com.orinan.api.domain.token.provider.TokenProvider;
+import com.orinan.api.domain.user.service.UserService;
+import com.orinan.db.crypto.SearchHashEncoder;
+import com.orinan.db.user.enums.UserStatus;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -30,10 +33,12 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private final TokenProvider tokenProvider;
     private final SecurityResponseWriter securityResponseWriter;
+    private final UserService userService;
+    private final SearchHashEncoder searchHashEncoder;
 
     // 공개 API와 Swagger 문서는 JWT 없이 조회할 수 있습니다.
     private static final RequestMatcher PUBLIC_PATHS = new OrRequestMatcher(
-            // Meta 콜백은 JWT 대신 서버에 저장한 일회용 state와 브라우저 쿠키로 검증합니다.
+            // Meta 콜백은 브라우저를 돌려보내며 실제 토큰 교환에는 로그인과 일회용 state가 필요합니다.
             PathPatternRequestMatcher.withDefaults().matcher("/api/oauth/facebook/callback"),
             PathPatternRequestMatcher.withDefaults().matcher("/open-api/**"),
             PathPatternRequestMatcher.withDefaults().matcher("/swagger-ui.html"),
@@ -92,10 +97,16 @@ public class JwtFilter extends OncePerRequestFilter {
                 );
             }
 
-            // 권한 검사에 사용하는 ROLE_ 접두사를 붙여 등록합니다.
-            String authority = role.startsWith("ROLE_")
-                    ? role
-                    : "ROLE_" + role;
+            var user = userService.findByEmailSearchHash(searchHashEncoder.encode(username)).orElse(null);
+            if (user == null || user.getStatus() != UserStatus.REGISTERED) {
+                writeUnauthorized(response, SecurityErrorCode.UNAUTHORIZED, "사용할 수 없는 계정입니다.");
+                return;
+            }
+            String authority = "ROLE_" + user.getRole().name();
+            if (!authority.equals(role) && !user.getRole().name().equals(role)) {
+                writeUnauthorized(response, SecurityErrorCode.UNAUTHORIZED, "계정 권한이 변경되었습니다. 다시 로그인해 주세요.");
+                return;
+            }
 
             var authentication =
                     new UsernamePasswordAuthenticationToken(

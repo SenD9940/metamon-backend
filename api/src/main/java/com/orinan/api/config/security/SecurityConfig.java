@@ -2,6 +2,8 @@ package com.orinan.api.config.security;
 
 import com.orinan.api.common.security.writer.SecurityResponseWriter;
 import com.orinan.api.domain.token.provider.TokenProvider;
+import com.orinan.api.domain.user.service.UserService;
+import com.orinan.db.crypto.SearchHashEncoder;
 import com.orinan.api.filter.jwt.JwtFilter;
 import com.orinan.api.filter.login.LoginFilter;
 import com.orinan.api.login.LoginFailureHandler;
@@ -45,6 +47,8 @@ public class SecurityConfig {
     private final AuthenticationConfiguration authenticationConfiguration;
     private final TokenProvider tokenProvider;
     private final SecurityResponseWriter securityResponseWriter;
+    private final UserService userService;
+    private final SearchHashEncoder searchHashEncoder;
 
     @Bean
     public PasswordEncoder passwordEncoder(){
@@ -96,10 +100,11 @@ public class SecurityConfig {
                                 "/crawler-account-login.html", "/crawler-account-login.js", "/crawler-account-login.css",
                                 "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml", "/api/oauth/facebook/callback")
                         .permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("USER", "ADMIN")
                 )
                 .addFilterBefore(new LoginFilter(authenticationManager(authenticationConfiguration), jsonMapper, loginSuccessHandler, loginFailureHandler), UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(new JwtFilter(tokenProvider, securityResponseWriter), SecurityContextHolderFilter.class)
+                .addFilterAfter(new JwtFilter(tokenProvider, securityResponseWriter, userService, searchHashEncoder), SecurityContextHolderFilter.class)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 );

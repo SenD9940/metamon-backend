@@ -1,4 +1,4 @@
-package com.orinan.api.domain.mail.sender;
+package com.orinan.api.external.mail.sender;
 
 import com.orinan.api.common.exception.ApiException;
 import com.orinan.api.domain.mail.controller.model.MailDto;

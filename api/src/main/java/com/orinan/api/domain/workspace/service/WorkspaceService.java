@@ -8,8 +8,6 @@ import com.orinan.db.worksapce.enums.WorkspaceStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class WorkspaceService {
@@ -18,6 +16,11 @@ public class WorkspaceService {
 
     public WorkspaceEntity save(WorkspaceEntity entity){
         return workspaceRepository.save(entity);
+    }
+
+    public WorkspaceEntity lockRegistered(Long id) {
+        return workspaceRepository.findByIdAndStatus(id, WorkspaceStatus.REGISTERED)
+                .orElseThrow(() -> new ApiException(WorkspaceErrorCode.WORKSPACE_NOT_FOUND));
     }
 
     public WorkspaceEntity findByIdAndStatusWithThrow(Long id, WorkspaceStatus status){

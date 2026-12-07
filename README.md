@@ -96,7 +96,15 @@ Push 완료 후 GitHub Actions 탭에서 빌드 및 배포 진행 상태를 확�
 
 | 변수명 | 설명 |
 | --- | --- |
-| OPENAI_API_KEY | OpenAi API 키 |
+| OPENAI_API_KEY | 스튜디오 이미지 생성과 Meta 광고 설정을 위한 OpenAI API 키 |
+| OPENAI_IMAGE_MODEL | 이미지 모델. 기본값은 `gpt-image-2.6-flare` |
+| OPENAI_AD_PLANNER_MODEL | Meta 광고 설정용 모델. 기본값은 `gpt-6.2-sol` |
+| META_APP_ID | Meta 개발자 앱 ID |
+| META_APP_SECRET | Meta 앱 시크릿 |
+| META_REDIRECT_URI | Meta에 등록한 콜백 주소. 예시는 `https://api.example.com/api/oauth/facebook/callback` |
+| META_LOGIN_CONFIG_ID | Facebook Login for Business 사용자 액세스 토큰 설정 ID. 미설정 시 `ads_read`, `ads_management`, `pages_show_list`, `pages_read_engagement`를 OAuth에서 직접 요청 |
+| META_GRAPH_VERSION | Graph API 버전. 기본값은 `v27.0` |
+| META_AD_TARGET_COUNTRIES | AI가 선택할 수 있는 타깃 국가 코드 목록. 쉼표로 구분하며 기본값은 `KR` |
 | DB_HOST | 데이터베이스 호스트 |
 | DB_PASSWORD | 데이터베이스 비밀번호 |
 | DB_PORT | 데이터베이스 포트 |
@@ -107,6 +115,15 @@ Push 완료 후 GitHub Actions 탭에서 빌드 및 배포 진행 상태를 확�
 ## API 문서
 
 - Swagger UI: `/swagger-ui/index.html`
+- [사용자·관리자 화면별 API](docs/workspace-api.md)
+
+### 데이터베이스 변경
+
+기존 MySQL 스키마에 [워크스페이스 기능 마이그레이션](db/migration/20261207_workspace_features.sql)을 한 번 적용하고 API 서버를 실행합니다. 서버는 기존 Hibernate `ddl-auto: validate` 설정을 사용합니다. 이용권 이력이 없는 기존 워크스페이스는 결제 대기로 조회됩니다. 이어서 [이미지 저장 마이그레이션](db/migration/20261207_studio_images.sql)을 한 번 적용합니다. 이미 워크스페이스 마이그레이션을 적용한 DB는 이미지 저장 마이그레이션부터 실행합니다. 실제 Meta 연동을 위해 [Meta OAuth 마이그레이션](db/migration/20261207_meta_ads.sql)도 한 번 적용합니다. 광고 게시와 자동 교체에는 앞선 마이그레이션을 적용한 뒤 [Meta 광고 자동화 마이그레이션](db/migration/20261207_meta_ad_automation.sql)을 적용합니다.
+
+### 통합 테스트
+
+프로젝트 루트에서 `./gradlew :api:test` (Windows는 `.\gradlew.bat :api:test`)를 실행합니다. 테스트는 임시 H2 DB를 사용합니다.
 
 ## 개발자
 

@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import org.springframework.data.domain.Page;
 
 @Data
 @NoArgsConstructor
@@ -23,4 +24,9 @@ public class PageResponse<T> {
     private boolean isLast;
 
     private List<T> content;
+
+    public static <T> PageResponse<T> from(Page<T> page) {
+        return new PageResponse<>(page.getNumber(), page.getTotalPages(), page.getTotalElements(),
+                page.isFirst(), page.isLast(), page.getContent());
+    }
 }

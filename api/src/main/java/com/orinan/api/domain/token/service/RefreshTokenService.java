@@ -17,6 +17,14 @@ public class RefreshTokenService {
         return refreshTokenRepository.save(entity);
     }
 
+    public void expire(String tokenHash) {
+        refreshTokenRepository.expire(tokenHash);
+    }
+
+    public void expireForUser(Long userId) {
+        refreshTokenRepository.expireForUser(userId);
+    }
+
     public RefreshTokenEntity findFirstByTokenHash(String tokenHash){
         return refreshTokenRepository.findFirstByTokenHash(tokenHash).orElseThrow(() -> new ApiException(RefreshTokenErrorCode.REFRESH_TOKEN_EXPIRED));
     }

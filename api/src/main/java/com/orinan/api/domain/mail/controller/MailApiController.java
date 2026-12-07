@@ -6,6 +6,7 @@ import com.orinan.api.domain.mail.controller.model.MailResponse;
 import com.orinan.api.domain.mail.controller.model.MailSendRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +19,7 @@ public class MailApiController {
 
     private final MailBusiness mailBusiness;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/send")
     public Api<MailResponse> sendMail(
             @RequestBody @Valid MailSendRequest request

@@ -11,6 +11,9 @@ public enum ApiCode implements CodeIfs {
 
     OK(200, 200, "성공"),
 
+    FORBIDDEN(403, 403, "요청을 수행할 권한이 없습니다."),
+    CONFLICT(409, 409, "현재 상태와 충돌하는 요청입니다."),
+
     BAD_REQUEST(HttpStatus.BAD_REQUEST.value(), 400, "잘못된 요청입니다"),
 
     // 도메인 오류와 같은 응답 구조로 잘못된 경로와 HTTP 메서드를 표현합니다.

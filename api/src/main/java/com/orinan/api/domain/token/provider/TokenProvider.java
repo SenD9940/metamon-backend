@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Date;
+import java.util.UUID;
 
 @Component
 public class TokenProvider {
@@ -56,6 +57,7 @@ public class TokenProvider {
                 .subject(email)
                 .claim("role", role)
                 .claim("tokenType", "REFRESH")
+                .id(UUID.randomUUID().toString())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expireAt))
                 .signWith(getSigningKey())
