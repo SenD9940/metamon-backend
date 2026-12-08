@@ -39,7 +39,6 @@ metamon/
 - 상품 등록 및 관리
 - 메타 광고 등록 및 관리
 - 네이버 자사몰 등록 및 관리
-- 이용료 결제
 - 에러 메일 발송
 
 ## 주요 기능 (api-admin)
@@ -48,7 +47,6 @@ metamon/
 - 회원 관리
 - 광고 데이터 관리 (배치 처리)
 - 네이버 자사몰 데이터 관리(배치 처리)
-- 결제 관리 (배치 처리)
 
 ## 실행 방법
 
@@ -96,7 +94,7 @@ Push 완료 후 GitHub Actions 탭에서 빌드 및 배포 진행 상태를 확�
 
 | 변수명 | 설명 |
 | --- | --- |
-| OPENAI_API_KEY | 스튜디오 이미지 생성과 Meta 광고 설정을 위한 OpenAI API 키 |
+| OPENAI_API_KEY | 스튜디오 이미지 생성과 Meta 광고 설정을 위한 OpenAI API 키. 로컬 프로필의 `open-ai.secret-key`도 사용할 수 있습니다. |
 | OPENAI_IMAGE_MODEL | 이미지 모델. 기본값은 `gpt-image-2.6-flare` |
 | OPENAI_AD_PLANNER_MODEL | Meta 광고 설정용 모델. 기본값은 `gpt-6.2-sol` |
 | META_APP_ID | Meta 개발자 앱 ID |
@@ -119,7 +117,7 @@ Push 완료 후 GitHub Actions 탭에서 빌드 및 배포 진행 상태를 확�
 
 ### 데이터베이스 변경
 
-기존 MySQL 스키마에 [워크스페이스 기능 마이그레이션](db/migration/20261207_workspace_features.sql)을 한 번 적용하고 API 서버를 실행합니다. 서버는 기존 Hibernate `ddl-auto: validate` 설정을 사용합니다. 이용권 이력이 없는 기존 워크스페이스는 결제 대기로 조회됩니다. 이어서 [이미지 저장 마이그레이션](db/migration/20261207_studio_images.sql)을 한 번 적용합니다. 이미 워크스페이스 마이그레이션을 적용한 DB는 이미지 저장 마이그레이션부터 실행합니다. 실제 Meta 연동을 위해 [Meta OAuth 마이그레이션](db/migration/20261207_meta_ads.sql)도 한 번 적용합니다. 광고 게시와 자동 교체에는 앞선 마이그레이션을 적용한 뒤 [Meta 광고 자동화 마이그레이션](db/migration/20261207_meta_ad_automation.sql)을 적용합니다.
+기존 MySQL 스키마에 [워크스페이스 기능 마이그레이션](db/migration/20261207_workspace_features.sql)을 한 번 적용하고 API 서버를 실행합니다. 서버는 기존 Hibernate `ddl-auto: validate` 설정을 사용합니다. 이어서 [이미지 저장 마이그레이션](db/migration/20261207_studio_images.sql)을 한 번 적용합니다. 이미 워크스페이스 마이그레이션을 적용한 DB는 이미지 저장 마이그레이션부터 실행합니다. 실제 Meta 연동을 위해 [Meta OAuth 마이그레이션](db/migration/20261207_meta_ads.sql)도 한 번 적용합니다. 광고 게시와 자동 교체에는 앞선 마이그레이션을 적용한 뒤 [Meta 광고 자동화 마이그레이션](db/migration/20261207_meta_ad_automation.sql)을 적용합니다. 제품 사진 참조를 사용하려면 [제품 이미지 마이그레이션](db/migration/20261207_studio_product_images.sql)을 적용합니다. 네이버 스마트스토어에는 [인증 마이그레이션](db/migration/20261207_naver_commerce.sql)과 [커머스API 계정 연결 절차](docs/workspace-api.md#네이버-스마트스토어-판매자-계정-연결)를 적용합니다. Threads에는 [인증 마이그레이션](db/migration/20261207_threads_oauth.sql)과 [Threads 앱 설정 절차](docs/workspace-api.md#threads-계정-연결)를 적용합니다.
 
 ### 통합 테스트
 

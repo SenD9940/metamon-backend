@@ -10,7 +10,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 public interface WorkspaceRepository extends JpaRepository<WorkspaceEntity, Long> {
@@ -24,10 +23,6 @@ public interface WorkspaceRepository extends JpaRepository<WorkspaceEntity, Long
     Page<WorkspaceEntity> search(@Param("workspaceId") Long workspaceId, @Param("search") String search, Pageable pageable);
 
     long countByStatus(WorkspaceStatus status);
-
-    long countByStatusAndPassExpiresAtAfter(WorkspaceStatus status, LocalDateTime now);
-
-    long countByStatusAndPassExpiresAtIsNull(WorkspaceStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<WorkspaceEntity> findByIdAndStatus(Long id, WorkspaceStatus status);

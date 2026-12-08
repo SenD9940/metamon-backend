@@ -1,0 +1,9 @@
+/.git
+/.gradle
+/.idea
+/bin
+**/build
+**/.env*
+**/application-local.*
+**/*.pem
+**/*.key

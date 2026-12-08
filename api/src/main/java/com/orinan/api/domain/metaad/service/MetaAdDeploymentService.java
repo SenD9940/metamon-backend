@@ -26,6 +26,10 @@ public class MetaAdDeploymentService {
         return repository.findFirstById(id);
     }
 
+    public Optional<MetaAdDeploymentEntity> lockByMetaAd(Long workspaceId, String accountId, String adId) {
+        return repository.findByMetaAd(workspaceId, accountId, adId);
+    }
+
     public MetaAdDeploymentEntity save(MetaAdDeploymentEntity entity) {
         return repository.save(entity);
     }

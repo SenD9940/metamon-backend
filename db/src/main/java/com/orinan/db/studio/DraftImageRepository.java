@@ -23,6 +23,9 @@ public interface DraftImageRepository extends JpaRepository<DraftImageEntity, Lo
     Optional<byte[]> findVisibleImage(@Param("id") Long id, @Param("workspaceId") Long workspaceId,
                                       @Param("userId") Long userId, @Param("now") LocalDateTime now);
 
+    @Query("select image.productImageId from DraftImageEntity image where image.id = :id and image.workspaceId = :workspaceId")
+    Optional<Long> findProductImageId(Long id, Long workspaceId);
+
     @Modifying
     @Query("delete from DraftImageEntity image where image.expiresAt <= :now")
     void deleteExpired(@Param("now") LocalDateTime now);

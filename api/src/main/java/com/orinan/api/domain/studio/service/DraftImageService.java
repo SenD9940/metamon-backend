@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +30,10 @@ public class DraftImageService {
     public byte[] findVisibleImage(Long id, Long workspaceId, Long userId, LocalDateTime now) {
         return repository.findVisibleImage(id, workspaceId, userId, now)
                 .orElseThrow(() -> new ApiException(DraftErrorCode.IMAGE_NOT_FOUND));
+    }
+
+    public Optional<Long> findProductImageId(Long id, Long workspaceId) {
+        return repository.findProductImageId(id, workspaceId);
     }
 
     @Transactional

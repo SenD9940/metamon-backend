@@ -30,10 +30,4 @@ public class WorkspaceResponse {
     private Long ownerId;
 
     private WorkspaceMemberRole role;
-
-    private PassStatus passStatus;
-
-    private LocalDateTime passExpiresAt;
-
-    public enum PassStatus { PENDING, ACTIVE, EXPIRED }
 }

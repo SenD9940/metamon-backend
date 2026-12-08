@@ -98,7 +98,9 @@ public class SecurityConfig {
                         // Swagger 화면, 정적 파일과 API 명세는 로그인 없이 조회합니다.
                         .requestMatchers("/open-api/**", "/swagger-ui.html", "/swagger-ui/**",
                                 "/crawler-account-login.html", "/crawler-account-login.js", "/crawler-account-login.css",
-                                "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml", "/api/oauth/facebook/callback")
+                                "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml", "/api/oauth/facebook/callback",
+                                "/api/oauth/threads/callback", "/api/oauth/threads/deauthorize", "/api/oauth/threads/data-deletion",
+                                "/api/oauth/threads/deletion-status")
                         .permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("USER", "ADMIN")

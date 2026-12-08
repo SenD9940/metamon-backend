@@ -20,6 +20,13 @@ public interface MetaAdDeploymentRepository extends JpaRepository<MetaAdDeployme
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<MetaAdDeploymentEntity> findFirstById(Long id);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select ad from MetaAdDeploymentEntity ad where ad.workspaceId = :workspaceId and ad.accountId = :accountId
+            and (ad.activeAdId = :adId or ad.candidateAdId = :adId)
+            """)
+    Optional<MetaAdDeploymentEntity> findByMetaAd(Long workspaceId, String accountId, String adId);
+
     @Query("select ad.id from MetaAdDeploymentEntity ad where ad.state in :states")
     List<Long> findIdsByStateIn(@Param("states") Collection<MetaAdDeploymentEntity.State> states);
 }

@@ -65,7 +65,6 @@ public class WorkspaceMemberBusiness {
     @Transactional
     public WorkspaceMemberResponse kick(String email, WorkspaceMemberKickRequest request) {
         var owner = workspaceAccess.lockOwner(email, request.getWorkspaceId());
-        workspaceAccess.requireActive(owner.getWorkspaceEntity());
         var target = userService.findByUserIdWithThrow(request.getUserId());
         return remove(owner.getWorkspaceEntity(), target, WorkspaceMemberStatus.KICKED, "워크스페이스 멤버 제거");
     }

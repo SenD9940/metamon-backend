@@ -1,6 +1,7 @@
 package com.orinan.api.external.meta.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -40,7 +41,16 @@ public final class MetaGraphModels {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record AdDelivery(String accountId, String configuredStatus, String effectiveStatus) {
+    public record AdDetails(String id, String accountId, String name, String configuredStatus, Creative creative) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Creative(String id, String objectStoryId, JsonNode objectStorySpec, JsonNode assetFeedSpec,
+                           String productSetId, String urlTags) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record AdDelivery(String accountId, String configuredStatus, String effectiveStatus, String name) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

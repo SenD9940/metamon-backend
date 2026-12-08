@@ -34,4 +34,6 @@ public class DraftImageEntity extends BaseEntity {
     private byte[] imageData;
 
     private LocalDateTime expiresAt;
+
+    private Long productImageId;
 }

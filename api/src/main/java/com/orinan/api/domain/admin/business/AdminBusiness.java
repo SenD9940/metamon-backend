@@ -88,8 +88,7 @@ public class AdminBusiness {
         List<AdminModels.SignupDay> signups = IntStream.range(0, days).mapToObj(start::plusDays)
                 .map(day -> new AdminModels.SignupDay(day, counts.getOrDefault(day, 0L))).toList();
         return new AdminModels.Dashboard(adminService.countUsers(), adminService.countRegisteredUsers(),
-                adminService.countWorkspaces(), adminService.countActiveWorkspaces(now), adminService.countPendingWorkspaces(),
-                platformService.countConnections(), platformService.countPlatforms(), ticketService.count(),
+                adminService.countWorkspaces(), platformService.countConnections(), platformService.countPlatforms(), ticketService.count(),
                 ticketService.countReceived(), signups);
     }
 

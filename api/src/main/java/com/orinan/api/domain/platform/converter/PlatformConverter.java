@@ -39,14 +39,6 @@ public class PlatformConverter {
         return new PlatformResponses.Totals(totals.getPlatform(), totals.getKind(), totals.getRecordCount(), totals.getAmount());
     }
 
-    public PlatformRecordEntity toPost(Long workspaceId, String input) {
-        var content = input.trim();
-        var firstLine = content.lines().findFirst().orElseThrow();
-        var name = firstLine.substring(0, firstLine.offsetByCodePoints(0, Math.min(80, firstLine.codePointCount(0, firstLine.length()))));
-        return PlatformRecordEntity.builder().workspaceId(workspaceId).platform(Platform.THREADS).kind(Kind.POST)
-                .name(name).status("목업 발행").content(content).at(LocalDateTime.now()).build();
-    }
-
     public PlatformRecordEntity toDraft(Long workspaceId, PlatformRequests.Campaign request) {
         return draft(workspaceId, Kind.CAMPAIGN, request.name()).objective(request.objective()).build();
     }

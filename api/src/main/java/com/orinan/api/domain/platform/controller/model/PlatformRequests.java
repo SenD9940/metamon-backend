@@ -13,9 +13,6 @@ public final class PlatformRequests {
     public record Connection(@NotBlank @Size(max = 60) String account) {
     }
 
-    public record Post(@NotBlank @Size(max = 500) String content) {
-    }
-
     public record Campaign(@NotBlank @Size(max = 100) String name, @NotNull Objective objective) {
     }
 

@@ -122,8 +122,13 @@ public class MetaGraphClient {
                 new ParameterizedTypeReference<Page<Performance>>() {}, adId, "insights");
     }
 
+    public AdDetails adDetails(String token, String adId) {
+        String fields = "id,account_id,name,configured_status,creative{id,object_story_id,object_story_spec,asset_feed_spec,product_set_id,url_tags}";
+        return get(token, Map.of("fields", fields), new ParameterizedTypeReference<AdDetails>() {}, adId);
+    }
+
     public AdDelivery delivery(String token, String adId) {
-        return get(token, Map.of("fields", "account_id,configured_status,effective_status"),
+        return get(token, Map.of("fields", "account_id,configured_status,effective_status,name"),
                 new ParameterizedTypeReference<AdDelivery>() {}, adId);
     }
 
@@ -170,8 +175,26 @@ public class MetaGraphClient {
                 "creative", FORM_JSON.writeValueAsString(Map.of("creative_id", creativeId))), accountId, "ads"));
     }
 
+    public String createCreativeFromStory(String token, String accountId, String name, JsonNode story, String urlTags) {
+        var fields = new LinkedHashMap<>(Map.of("name", name, "object_story_spec", FORM_JSON.writeValueAsString(story)));
+        if (urlTags != null && !urlTags.isBlank()) fields.put("url_tags", urlTags);
+        return createdId(post(token, fields, accountId, "adcreatives"));
+    }
+
+    public void editAd(String token, String id, String name, String status, String creativeId) {
+        var fields = new LinkedHashMap<String, String>();
+        if (name != null) fields.put("name", name);
+        if (status != null) fields.put("status", status);
+        if (creativeId != null) fields.put("creative", FORM_JSON.writeValueAsString(Map.of("creative_id", creativeId)));
+        if (!fields.isEmpty()) update(token, id, fields);
+    }
+
     public void setActive(String token, String id, boolean active) {
-        var result = post(token, Map.of("status", active ? "ACTIVE" : "PAUSED"), id);
+        update(token, id, Map.of("status", active ? "ACTIVE" : "PAUSED"));
+    }
+
+    private void update(String token, String id, Map<String, String> fields) {
+        var result = post(token, fields, id);
         if (!result.path("success").asBoolean(false)) throw new ApiException(MetaErrorCode.UPSTREAM_FAILURE);
     }
 

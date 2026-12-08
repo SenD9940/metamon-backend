@@ -40,14 +40,12 @@ public class MetaConnectionStore {
     @Transactional
     public void start(String email, Long workspaceId, String state) {
         var owner = workspaceAccess.lockOwner(email, workspaceId);
-        workspaceAccess.requireActive(owner.getWorkspaceEntity());
         flows.save(metaConverter.toFlow(workspaceId, owner.getUserEntity().getId(), searchHashEncoder.encode(state), nowUtc().plusMinutes(15)));
     }
 
     @Transactional
     public Long claim(String email, Long workspaceId, String state) {
         var owner = workspaceAccess.lockOwner(email, workspaceId);
-        workspaceAccess.requireActive(owner.getWorkspaceEntity());
         var flow = flows.lockByState(searchHashEncoder.encode(state), workspaceId, owner.getUserEntity().getId());
         if (flow.isClaimed() || !flow.getExpiresAt().isAfter(nowUtc())) {
             throw new ApiException(MetaErrorCode.OAUTH_SESSION_INVALID);
@@ -59,7 +57,6 @@ public class MetaConnectionStore {
     @Transactional
     public void authorize(String email, Long workspaceId, Long flowId, Token token) {
         var owner = workspaceAccess.lockOwner(email, workspaceId);
-        workspaceAccess.requireActive(owner.getWorkspaceEntity());
         var flow = flows.lock(flowId, workspaceId, owner.getUserEntity().getId());
         var now = nowUtc();
         if (!flow.isClaimed() || flow.getAccessToken() != null || !flow.getExpiresAt().isAfter(now)) {
@@ -74,7 +71,6 @@ public class MetaConnectionStore {
     public MetaOAuthFlowEntity authorized(String email, Long workspaceId, Long flowId) {
         var owner = workspaceAccess.requireMember(email, workspaceId);
         if (owner.getRole() != WorkspaceMemberRole.MASTER) throw new ApiException(WorkspaceErrorCode.ACCESS_DENIED);
-        workspaceAccess.requireActive(owner.getWorkspaceEntity());
         var flow = flows.find(flowId, workspaceId, owner.getUserEntity().getId());
         requireUsableFlow(flow);
         return flow;
@@ -84,7 +80,6 @@ public class MetaConnectionStore {
     public PlatformResponses.Connection link(String email, Long workspaceId, Long flowId, MetaConnectionModels.Account account) {
         var owner = workspaceAccess.lockOwner(email, workspaceId);
         var workspace = owner.getWorkspaceEntity();
-        workspaceAccess.requireActive(workspace);
         var flow = flows.lock(flowId, workspaceId, owner.getUserEntity().getId());
         requireUsableFlow(flow);
 

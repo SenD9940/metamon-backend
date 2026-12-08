@@ -34,8 +34,7 @@ public final class AdminModels {
     public record SignupDay(LocalDate day, long count) {
     }
 
-    public record Dashboard(long users, long registeredUsers, long workspaces, long activeWorkspaces,
-                            long pendingWorkspaces, long connections, long platforms, long tickets,
+    public record Dashboard(long users, long registeredUsers, long workspaces, long connections, long platforms, long tickets,
                             long openTickets, List<SignupDay> signups) {
     }
 }

@@ -5,6 +5,8 @@ import com.orinan.api.common.api.PageResponse;
 import com.orinan.api.common.code.ApiCode;
 import com.orinan.api.common.exception.ApiException;
 import com.orinan.api.domain.activity.business.ActivityBusiness;
+import com.orinan.api.domain.naver.error.NaverConnectionErrorCode;
+import com.orinan.api.domain.threads.error.ThreadsConnectionErrorCode;
 import com.orinan.api.domain.platform.controller.model.PlatformRequests;
 import com.orinan.api.domain.platform.controller.model.PlatformResponses;
 import com.orinan.api.domain.platform.converter.PlatformConverter;
@@ -45,7 +47,8 @@ public class PlatformBusiness {
 
     @Transactional
     public PlatformResponses.Connection connect(String email, Long workspaceId, Platform platform, PlatformRequests.Connection request) {
-        var workspace = workspaceAccess.lockActive(email, workspaceId);
+        requireLocalPlatform(platform);
+        var workspace = workspaceAccess.lockMember(email, workspaceId).getWorkspaceEntity();
         if (platformService.connection(workspaceId, platform).isPresent()) {
             throw new ApiException(ApiCode.CONFLICT, "이미 연결된 플랫폼입니다.");
         }
@@ -61,13 +64,12 @@ public class PlatformBusiness {
 
     @Transactional
     public void disconnect(String email, Long workspaceId, Platform platform) {
+        requireLocalPlatform(platform);
         var member = workspaceAccess.lockMember(email, workspaceId);
         var workspace = member.getWorkspaceEntity();
         var connection = requireConnection(workspaceId, platform);
-        if (connection.getExternalAccountId() != null) {
-            if (member.getRole() != WorkspaceMemberRole.MASTER) throw new ApiException(WorkspaceErrorCode.ACCESS_DENIED);
-        } else {
-            workspaceAccess.requireActive(workspace);
+        if (connection.getExternalAccountId() != null && member.getRole() != WorkspaceMemberRole.MASTER) {
+            throw new ApiException(WorkspaceErrorCode.ACCESS_DENIED);
         }
         platformService.delete(connection);
         workspace.setUpdatedAt(LocalDateTime.now());
@@ -77,6 +79,7 @@ public class PlatformBusiness {
     @Transactional(readOnly = true)
     public PageResponse<PlatformResponses.Record> records(String email, Long workspaceId, Platform platform, Kind kind,
                                                            String search, Pageable pageable) {
+        requireLocalPlatform(platform);
         workspaceAccess.requireMember(email, workspaceId);
         requireConnection(workspaceId, platform);
         return PageResponse.from(platformService.records(workspaceId, platform, kind, search, pageable)
@@ -86,14 +89,8 @@ public class PlatformBusiness {
     @Transactional(readOnly = true)
     public List<PlatformResponses.Totals> totals(String email, Long workspaceId, Platform platform) {
         workspaceAccess.requireMember(email, workspaceId);
+        if (platform != null) requireLocalPlatform(platform);
         return platformService.totals(workspaceId, platform).stream().map(platformConverter::toResponse).toList();
-    }
-
-    @Transactional
-    public PlatformResponses.Record mockPost(String email, Long workspaceId, PlatformRequests.Post request) {
-        workspaceAccess.lockActive(email, workspaceId);
-        requireConnection(workspaceId, Platform.THREADS);
-        return save(platformConverter.toPost(workspaceId, request.content()), "Threads 목업 게시글 저장");
     }
 
     @Transactional
@@ -131,8 +128,16 @@ public class PlatformBusiness {
         return save(platformConverter.toDraft(workspaceId, request), "Meta 광고 초안 저장");
     }
 
+    private void requireLocalPlatform(Platform platform) {
+        if (platform == Platform.NAVER) throw new ApiException(NaverConnectionErrorCode.USE_NAVER_COMMERCE);
+        if (platform == Platform.THREADS) throw new ApiException(ThreadsConnectionErrorCode.USE_THREADS);
+        if (!Platform.SUPPORTED.contains(platform)) {
+            throw new ApiException(ApiCode.NOT_FOUND, "지원하는 플랫폼을 찾을 수 없습니다.");
+        }
+    }
+
     private PlatformConnectionEntity requireMetaAccess(String email, Long workspaceId) {
-        workspaceAccess.lockActive(email, workspaceId);
+        workspaceAccess.lockMember(email, workspaceId);
         return requireConnection(workspaceId, Platform.META);
     }
 

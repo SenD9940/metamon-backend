@@ -52,7 +52,6 @@ public class MetaAdDeploymentStore {
     public PlatformConnectionEntity ownerConnection(String email, Long workspaceId) {
         var owner = access.requireMember(email, workspaceId);
         if (owner.getRole() != WorkspaceMemberRole.MASTER) throw new ApiException(WorkspaceErrorCode.ACCESS_DENIED);
-        access.requireActive(owner.getWorkspaceEntity());
         return connection(workspaceId);
     }
 
@@ -64,8 +63,7 @@ public class MetaAdDeploymentStore {
 
     @Transactional
     public MetaAdDeploymentEntity enqueue(String email, Long workspaceId, Publish request, String verifiedAccount) {
-        var owner = access.lockOwner(email, workspaceId);
-        access.requireActive(owner.getWorkspaceEntity());
+        access.lockOwner(email, workspaceId);
         var account = connection(workspaceId);
         if (!verifiedAccount.equals(account.getExternalAccountId())) throw new ApiException(MetaErrorCode.RECONNECT_REQUIRED);
         budgetInMinorUnits(request.dailyBudget(), account.getCurrency());
@@ -97,13 +95,23 @@ public class MetaAdDeploymentStore {
 
     @Transactional(readOnly = true)
     public PlatformConnectionEntity connectionFor(MetaAdDeploymentEntity ad) {
-        var workspace = workspaces.findByIdAndStatusWithThrow(ad.getWorkspaceId(), WorkspaceStatus.REGISTERED);
-        access.requireActive(workspace);
+        workspaces.findByIdAndStatusWithThrow(ad.getWorkspaceId(), WorkspaceStatus.REGISTERED);
         var connection = connection(ad.getWorkspaceId());
         if (!connection.getExternalAccountId().equals(ad.getAccountId())) {
             throw new ApiException(MetaErrorCode.RECONNECT_REQUIRED);
         }
         return connection;
+    }
+
+    @Transactional
+    public Optional<Work> claimManualEdit(String email, Long workspaceId, String accountId, String adId) {
+        access.lockOwner(email, workspaceId);
+        if (!accountId.equals(connection(workspaceId).getExternalAccountId())) throw new ApiException(MetaErrorCode.RECONNECT_REQUIRED);
+        return deployments.lockByMetaAd(workspaceId, accountId, adId).map(ad -> {
+            var now = Instant.now();
+            if (ad.getState() != LIVE || leased(ad, now)) throw new ApiException(MetaAdPublishingErrorCode.AD_EDIT_BUSY);
+            return lease(ad, now);
+        });
     }
 
     @Transactional
@@ -177,7 +185,7 @@ public class MetaAdDeploymentStore {
         return connection;
     }
 
-    private void requireDestination(String url) {
+    static void requireDestination(String url) {
         try {
             var uri = URI.create(url == null ? "" : url);
             if (uri.getHost() != null && uri.getUserInfo() == null

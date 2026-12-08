@@ -53,14 +53,6 @@ public class AdminService {
         return workspaceRepository.countByStatus(WorkspaceStatus.REGISTERED);
     }
 
-    public long countActiveWorkspaces(LocalDateTime now) {
-        return workspaceRepository.countByStatusAndPassExpiresAtAfter(WorkspaceStatus.REGISTERED, now);
-    }
-
-    public long countPendingWorkspaces() {
-        return workspaceRepository.countByStatusAndPassExpiresAtIsNull(WorkspaceStatus.REGISTERED);
-    }
-
     public long countMembers(Long workspaceId) {
         return workspaceMemberRepository.countByWorkspaceEntityIdAndStatusAndUserEntityStatus(
                 workspaceId, WorkspaceMemberStatus.JOINED, UserStatus.REGISTERED);

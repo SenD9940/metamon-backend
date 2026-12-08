@@ -58,12 +58,6 @@ public class PlatformApiController {
         return Api.OK(platformBusiness.totals(email, workspaceId, platform));
     }
 
-    @PostMapping("/threads/mock-posts")
-    public Api<PlatformResponses.Record> post(@AuthenticationPrincipal String email, @PathVariable Long workspaceId,
-            @Valid @RequestBody PlatformRequests.Post request) {
-        return Api.OK(platformBusiness.mockPost(email, workspaceId, request));
-    }
-
     @PostMapping("/meta/campaigns")
     public Api<PlatformResponses.Record> campaign(@AuthenticationPrincipal String email, @PathVariable Long workspaceId,
             @Valid @RequestBody PlatformRequests.Campaign request) {

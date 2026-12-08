@@ -7,7 +7,9 @@ import com.orinan.api.external.openai.error.OpenAiImageErrorCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
@@ -38,11 +40,19 @@ public class OpenAiImageClient {
     }
 
     public byte[] generate(String prompt, String size) {
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new ApiException(OpenAiImageErrorCode.NOT_CONFIGURED);
-        }
+        return request("/images/generations", MediaType.APPLICATION_JSON, parameters(prompt, size));
+    }
 
-        var request = Map.of(
+    public byte[] edit(String prompt, String size, byte[] reference, MediaType contentType) {
+        var form = new MultipartBodyBuilder();
+        parameters(prompt, size).forEach((key, value) -> form.part(key, value.toString()));
+        var fileName = MediaType.IMAGE_PNG.equals(contentType) ? "product.png" : "product.jpg";
+        form.part("image[]", new ByteArrayResource(reference)).filename(fileName).contentType(contentType);
+        return request("/images/edits", MediaType.MULTIPART_FORM_DATA, form.build());
+    }
+
+    private Map<String, Object> parameters(String prompt, String size) {
+        return Map.of(
                 "model", model,
                 "prompt", prompt,
                 "size", size,
@@ -51,14 +61,19 @@ public class OpenAiImageClient {
                 "output_format", "jpeg",
                 "output_compression", 85
         );
+    }
 
+    private byte[] request(String path, MediaType contentType, Object body) {
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new ApiException(OpenAiImageErrorCode.NOT_CONFIGURED);
+        }
         try {
             var response = restClient.post()
-                    .uri("/images/generations")
+                    .uri(path)
                     .headers(headers -> headers.setBearerAuth(apiKey.trim()))
-                    .contentType(MediaType.APPLICATION_JSON)
+                    .contentType(contentType)
                     .accept(MediaType.APPLICATION_JSON)
-                    .body(request)
+                    .body(body)
                     .retrieve()
                     .body(ImageResult.class);
             return decode(response);

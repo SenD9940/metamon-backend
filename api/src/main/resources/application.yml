@@ -37,10 +37,14 @@ metamon:
     login-config-id: ${META_LOGIN_CONFIG_ID:${meta.login-config-id:}}
     graph-version: ${META_GRAPH_VERSION:${meta.api-version:v27.0}}
     ad-target-countries: ${META_AD_TARGET_COUNTRIES:KR}
+  threads:
+    app-id: ${THREADS_APP_ID:${threads.app-id:}}
+    app-secret: ${THREADS_APP_SECRET:${threads.app-secret:}}
+    redirect-uri: ${THREADS_REDIRECT_URI:${threads.redirect-uri:}}
   openai:
     ad-planner-model: ${OPENAI_AD_PLANNER_MODEL:gpt-6.2-sol}
     images:
-      api-key: ${OPENAI_API_KEY:}
+      api-key: ${OPENAI_API_KEY:${open-ai.secret-key:}}
       model: ${OPENAI_IMAGE_MODEL:gpt-image-2.6-flare}
 
 server:

@@ -30,6 +30,7 @@ public class DraftBusiness {
     private final DraftConverter draftConverter;
     private final ActivityBusiness activityBusiness;
     private final OpenAiImageClient openAiImageClient;
+    private final ProductImageBusiness productImages;
 
     @Transactional(readOnly = true)
     public List<DraftResponse> list(String email, Long workspaceId) {
@@ -38,7 +39,7 @@ public class DraftBusiness {
     }
 
     public DraftPreviewResponse preview(String email, Long workspaceId, DraftPreviewRequest request) {
-        var userId = workspaceAccess.requireActiveMemberId(email, workspaceId);
+        var userId = workspaceAccess.requireMemberId(email, workspaceId);
         var title = request.product().trim();
         var description = request.description().trim();
         var size = switch (request.format()) {
@@ -55,10 +56,14 @@ public class DraftBusiness {
                 Product name: %s
                 Product details: %s
                 """.formatted(title, description);
-        var image = openAiImageClient.generate(prompt, size);
-        workspaceAccess.requireActiveMemberId(email, workspaceId);
+        var reference = request.productImageId() == null ? null : productImages.reference(workspaceId, request.productImageId());
+        var image = reference == null ? openAiImageClient.generate(prompt, size)
+                : openAiImageClient.edit(prompt + "\nUse the uploaded product as the visual reference. Preserve its shape, colors and packaging.",
+                size, reference.data(), reference.contentType());
+        workspaceAccess.requireMemberId(email, workspaceId);
 
         var entity = draftConverter.toImage(workspaceId, userId, request.format(), image, LocalDateTime.now().plusMinutes(30));
+        entity.setProductImageId(request.productImageId());
         var stored = draftImageService.save(entity);
         var copy = "일상을 채우는 %s%n%s%n지금 만나보세요.".formatted(title, description);
         return new DraftPreviewResponse(title, request.format(), copy, stored.getId());
@@ -73,7 +78,6 @@ public class DraftBusiness {
     @Transactional
     public DraftResponse save(String email, Long workspaceId, DraftRequest request) {
         var member = workspaceAccess.lockMember(email, workspaceId);
-        workspaceAccess.requireActive(member.getWorkspaceEntity());
         if (request.imageId() != null) {
             var image = draftImageService.lockCreatedImage(request.imageId(), workspaceId, member.getUserEntity().getId());
             if (image.getFormat() != request.format()) {

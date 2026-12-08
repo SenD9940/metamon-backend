@@ -38,6 +38,8 @@ public class PlatformConnectionEntity extends BaseEntity {
     @Column(length = 3)
     private String currency;
 
+    private Long authorizedUserId;
+
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     @Convert(converter = DataCryptConverter.class)

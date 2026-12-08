@@ -16,8 +16,6 @@ import com.orinan.db.workspacemember.enums.WorkspaceMemberRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-
 @Business
 @RequiredArgsConstructor
 public class WorkspaceAccess {
@@ -41,10 +39,8 @@ public class WorkspaceAccess {
     }
 
     @Transactional(readOnly = true)
-    public Long requireActiveMemberId(String email, Long workspaceId) {
-        var member = requireMember(email, workspaceId);
-        requireActive(member.getWorkspaceEntity());
-        return member.getUserEntity().getId();
+    public Long requireMemberId(String email, Long workspaceId) {
+        return requireMember(email, workspaceId).getUserEntity().getId();
     }
 
     public WorkspaceMemberEntity lockMember(String email, Long workspaceId) {
@@ -57,18 +53,6 @@ public class WorkspaceAccess {
             throw new ApiException(WorkspaceErrorCode.ACCESS_DENIED);
         }
         return member;
-    }
-
-    public WorkspaceEntity lockActive(String email, Long workspaceId) {
-        var workspace = lockMember(email, workspaceId).getWorkspaceEntity();
-        requireActive(workspace);
-        return workspace;
-    }
-
-    public void requireActive(WorkspaceEntity workspace) {
-        if (workspace.getPassExpiresAt() == null || !workspace.getPassExpiresAt().isAfter(LocalDateTime.now())) {
-            throw new ApiException(WorkspaceErrorCode.PASS_REQUIRED);
-        }
     }
 
     private WorkspaceMemberEntity requireMembership(WorkspaceEntity workspace, UserEntity user) {

@@ -119,7 +119,6 @@ public class WorkspaceInvitationBusiness {
     }
 
     private WorkspaceInvitationResponse create(WorkspaceEntity workspace, UserEntity target, String address, WorkspaceMemberRole role) {
-        workspaceAccess.requireActive(workspace);
         if (role == WorkspaceMemberRole.MASTER) {
             throw new ApiException(WorkspaceInvitationErrorCode.INVALID_ROLE);
         }
